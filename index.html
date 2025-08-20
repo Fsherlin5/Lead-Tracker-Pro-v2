@@ -1,1 +1,642 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Lead Tracker Pro</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" integrity="sha512-SnH5WK+bZxgPHs44uWIX+LLJAJ9/2PkfG3j6SSeC9UK0Ee7dBDEuDfSUdifYEsaVpl0NKOxwW8G2vQbnP4ti3g==" crossorigin="anonymous" referrerpolicy="no-referrer"/>
+  <style>
+    :root {
+      --primary: #2563eb;
+      --primary-600: #1d4ed8;
+      --success: #16a34a;
+      --success-600: #15803d;
+      --warning: #f59e0b;
+      --danger: #ef4444;
+      --danger-600: #dc2626;
+      --muted: #6b7280;
+      --bg: #f5f7fb;
+      --card: #ffffff;
+      --dark: #0f172a;
+      --border: #e5e7eb;
+    }
+    * { box-sizing: border-box; }
+    html, body { height: 100%; }
+    body {
+      margin: 0;
+      font-family: Inter, system-ui, -apple-system, Segoe UI, Roboto, Ubuntu, Cantarell, Noto Sans, sans-serif;
+      background: linear-gradient(135deg, var(--bg), #d7def0);
+      color: var(--dark);
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+    .container {
+      max-width: 1400px;
+      margin: 24px auto;
+      background: var(--card);
+      border-radius: 14px;
+      box-shadow: 0 12px 40px rgba(2, 6, 23, 0.08);
+      overflow: hidden;
+    }
+    header {
+      background: var(--dark);
+      color: #fff;
+      padding: 28px 20px;
+      text-align: center;
+    }
+    header h1 { font-size: 26px; margin: 0 0 6px; font-weight: 700; }
+    header p { margin: 0; opacity: .85; }
+
+    .controls {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+      gap: 10px;
+      padding: 16px;
+      background: #f8fafc;
+      border-bottom: 1px solid var(--border);
+    }
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+      border: 1px solid transparent; border-radius: 10px; padding: 10px 14px;
+      background: var(--primary); color: #fff; font-weight: 600; cursor: pointer;
+      transition: transform .04s ease, background .2s ease, box-shadow .2s ease;
+      box-shadow: 0 1px 0 rgba(2,6,23,.05);
+    }
+    .btn:hover { background: var(--primary-600); }
+    .btn:active { transform: translateY(1px); }
+    .btn-success { background: var(--success); }
+    .btn-success:hover { background: var(--success-600); }
+    .btn-warning { background: var(--warning); color: #111827; }
+    .btn-danger { background: var(--danger); }
+    .btn-danger:hover { background: var(--danger-600); }
+
+    .instructions { padding: 18px 20px; border-bottom: 1px solid var(--border); background: #fbfdff; }
+    .instructions h2 { margin: 0 0 8px; font-size: 16px; }
+    .instructions ul { margin: 0; padding-left: 18px; color: var(--muted); font-size: 14px; }
+    .instructions li { margin: 6px 0; }
+
+    .sheet-container { overflow-x: auto; padding: 18px; }
+    table { width: 100%; border-collapse: collapse; min-width: 1200px; }
+    thead th { background: #111827; color: #fff; padding: 12px; font-weight: 600; font-size: 14px; }
+    th, td { border: 1px solid var(--border); text-align: center; }
+    td { padding: 8px; }
+    .merged-header { background: #1f2937; color: #fff; font-size: 18px; padding: 14px; }
+
+    .day-header-cell { background: var(--primary); color: #fff; font-weight: 600; position: relative; font-size: 15px; padding: 10px 12px; text-align: left; }
+    .day-header-row .add-row-btn {
+      position: absolute; right: 12px; top: 50%; transform: translateY(-50%);
+      width: 30px; height: 30px; display: inline-flex; align-items: center; justify-content: center;
+      border: none; border-radius: 50%; background: rgba(255,255,255,.25); color: #fff; cursor: pointer;
+    }
+    .day-header-row .add-row-btn:hover { background: rgba(255,255,255,.35); }
+
+    input, select { width: 100%; padding: 8px; border: 1px solid var(--border); border-radius: 8px; font-size: 14px; }
+    input:focus, select:focus { outline: 2px solid rgba(37, 99, 235, .2); }
+
+    .counter-btn { width: 100%; padding: 8px; border-radius: 8px; border: none; background: var(--primary); color: #fff; font-weight: 600; cursor: pointer; }
+    .counter-btn:hover { background: var(--primary-600); }
+    .contact-btn { width: 100%; padding: 8px; border-radius: 8px; border: none; background: #6b7280; color: #fff; font-weight: 600; cursor: pointer; }
+    .contact-btn.contact-made { background: var(--success); }
+
+    .row-green { background: #ecfdf5; }
+    .row-dark-green { background: #16a34a; color: #fff; }
+    .row-red { background: #fee2e2; }
+
+    .date-cell { display: flex; align-items: center; gap: 8px; justify-content: center; }
+    .calendar-icon { color: var(--primary); cursor: pointer; font-size: 18px; }
+    .date-value { padding: 6px 8px; border-radius: 6px; cursor: pointer; }
+    .date-value:hover { background: #f1f5f9; }
+
+    .save-status { padding: 12px 16px; text-align: center; font-size: 14px; color: var(--muted); border-top: 1px solid var(--border); background: #fafafa; }
+
+    .calendar-popup { display: none; position: fixed; inset: 0; background: rgba(15, 23, 42, .45); z-index: 50; align-items: center; justify-content: center; }
+    .calendar-card { width: 340px; background: #fff; border-radius: 12px; padding: 16px; box-shadow: 0 10px 30px rgba(0,0,0,.2); }
+    .calendar-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+    .calendar-title { font-weight: 700; }
+    .calendar-nav button { border: none; padding: 6px 10px; border-radius: 8px; background: var(--primary); color: #fff; cursor: pointer; }
+    .calendar-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; }
+    .calendar-cell { text-align: center; padding: 8px; border-radius: 8px; cursor: pointer; }
+    .calendar-cell.header { background: #f3f4f6; font-weight: 600; cursor: default; }
+    .calendar-cell:hover { background: #eef2ff; }
+    .calendar-cell.empty { background: transparent; cursor: default; }
+    .current-day { background: var(--primary); color: #fff; }
+    .selected-day { background: #0f172a; color: #fff; }
+
+    .today-btn { width: 100%; margin-top: 10px; padding: 10px; border: none; background: var(--primary); color: #fff; border-radius: 10px; font-weight: 700; cursor: pointer; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>Lead Tracker Pro</h1>
+      <p>Track leads by day with a clean calendar workflow</p>
+    </header>
+
+    <div class="instructions">
+      <h2>Quick Guide</h2>
+      <ul>
+        <li>Click a date to pick from the calendar</li>
+        <li>Use the + on each day to add rows</li>
+        <li>Changes auto-save to your browser</li>
+        <li>Export CSV anytime</li>
+      </ul>
+    </div>
+
+    <div class="controls">
+      <button id="btnAddDay" class="btn"><i class="fa fa-plus"></i> Add Day</button>
+      <button id="btnSave" class="btn btn-success"><i class="fa fa-save"></i> Save</button>
+      <button id="btnExport" class="btn btn-warning"><i class="fa fa-file-csv"></i> Export CSV</button>
+      <button id="btnLoad" class="btn"><i class="fa fa-download"></i> Load</button>
+      <button id="btnClear" class="btn btn-danger"><i class="fa fa-trash"></i> Clear</button>
+    </div>
+
+    <div class="sheet-container">
+      <table id="leadTable">
+        <thead>
+          <tr>
+            <th colspan="10" class="merged-header">Lead Dashboard</th>
+          </tr>
+          <tr>
+            <th style="width: 160px;">Date Received</th>
+            <th style="width: 180px;">Customer Name</th>
+            <th style="width: 160px;">Customer Phone</th>
+            <th style="width: 150px;">Lead Source</th>
+            <th style="width: 100px;">Call Attempts</th>
+            <th style="width: 100px;">Text Attempts</th>
+            <th style="width: 100px;">Email Attempts</th>
+            <th style="width: 140px;">Contact Made?</th>
+            <th style="width: 170px;">Closed Won / Closed Lost</th>
+            <th style="width: 90px;">Actions</th>
+          </tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+    </div>
+
+    <div id="saveStatus" class="save-status">Auto-saved to browser storage</div>
+  </div>
+
+  <!-- Calendar Modal -->
+  <div id="calendarOverlay" class="calendar-popup" aria-hidden="true">
+    <div class="calendar-card" role="dialog" aria-modal="true">
+      <div class="calendar-header">
+        <div id="calendarTitle" class="calendar-title">January 2025</div>
+        <div class="calendar-nav">
+          <button type="button" id="btnCalPrev"><i class="fa fa-chevron-left"></i></button>
+          <button type="button" id="btnCalNext"><i class="fa fa-chevron-right"></i></button>
+        </div>
+      </div>
+      <div id="calendarGrid" class="calendar-grid"></div>
+      <button id="btnToday" class="today-btn">Select Today</button>
+    </div>
+  </div>
+
+  <script>
+    // ======= State =======
+    const STORAGE_KEY_DATA = 'leadData';
+    const STORAGE_KEY_DAYS = 'leadDays';
+    const DEFAULT_DAYS = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+
+    let days = [];
+    let leadData = {};
+    let saveStatusTimer = null;
+
+    // Calendar state
+    let currentCalendarDate = new Date();
+    let currentDateTarget = null; // span.date-value
+
+    // ======= Helpers =======
+    const $ = (sel, root = document) => root.querySelector(sel);
+    const $$ = (sel, root = document) => Array.from(root.querySelectorAll(sel));
+
+    const formatDate = (date) => date.toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' });
+
+    function showSaveStatus(msg) {
+      const el = $('#saveStatus');
+      el.textContent = msg;
+      clearTimeout(saveStatusTimer);
+      saveStatusTimer = setTimeout(() => {
+        el.textContent = 'Auto-saved to browser storage';
+      }, 2200);
+    }
+
+    function sanitizeDayName(input) {
+      const cleaned = (input || '').toString().replace(/[^a-zA-Z0-9 \-]/g, ' ').replace(/\s+/g, ' ').trim();
+      return cleaned.replace(/\w\S*/g, (w) => w.charAt(0).toUpperCase() + w.slice(1).toLowerCase());
+    }
+
+    function persistDays() { localStorage.setItem(STORAGE_KEY_DAYS, JSON.stringify(days)); }
+
+    // ======= Rendering =======
+    function render() {
+      const tbody = $('#leadTable tbody');
+      tbody.innerHTML = '';
+
+      if (!Array.isArray(days) || days.length === 0) days = [...DEFAULT_DAYS];
+      if (!leadData || typeof leadData !== 'object') leadData = {};
+
+      days.forEach((day) => {
+        // Header row
+        const trh = document.createElement('tr');
+        trh.className = 'day-header-row';
+        trh.dataset.day = day;
+        const tdh = document.createElement('td');
+        tdh.colSpan = 10;
+        tdh.className = 'day-header-cell';
+        tdh.innerHTML = `<span>${day}</span>`;
+        const addBtn = document.createElement('button');
+        addBtn.className = 'add-row-btn';
+        addBtn.type = 'button';
+        addBtn.title = `Add row to ${day}`;
+        addBtn.innerHTML = '<i class="fa fa-plus"></i>';
+        tdh.appendChild(addBtn);
+        trh.appendChild(tdh);
+        tbody.appendChild(trh);
+
+        const rows = Array.isArray(leadData[day]) ? leadData[day] : [];
+        if (rows.length) {
+          rows.forEach((r) => tbody.appendChild(buildRow(day, r)));
+        } else {
+          for (let i = 0; i < 3; i++) tbody.appendChild(buildRow(day));
+        }
+      });
+    }
+
+    function buildRow(day, data = null) {
+      const tr = document.createElement('tr');
+      tr.dataset.row = 'lead';
+      tr.dataset.day = day;
+
+      const dateText = data?.date && data.date !== 'Select date' ? data.date : 'Select date';
+      const name = data?.customerName || '';
+      const phone = data?.customerPhone || '';
+      const source = data?.source || '';
+      const calls = Number.isFinite(+data?.calls) ? +data.calls : 0;
+      const texts = Number.isFinite(+data?.texts) ? +data.texts : 0;
+      const emails = Number.isFinite(+data?.emails) ? +data.emails : 0;
+      const contact = !!data?.contactMade;
+      const status = data?.status || '';
+
+      tr.innerHTML = `
+        <td class="date-cell">
+          <i class="fas fa-calendar-alt calendar-icon" data-action="open-calendar"></i>
+          <span class="date-value" data-action="open-calendar">${dateText}</span>
+        </td>
+        <td><input type="text" class="customer-name" placeholder="Customer Name" value="${escapeHtml(name)}" /></td>
+        <td><input type="tel" class="customer-phone" placeholder="Phone Number" value="${escapeHtml(phone)}" /></td>
+        <td>
+          <select class="lead-source">
+            <option value="">Select source</option>
+            <option value="AS Call" ${source === 'AS Call' ? 'selected' : ''}>AS Call</option>
+            <option value="AS Internet" ${source === 'AS Internet' ? 'selected' : ''}>AS Internet</option>
+            <option value="Internet" ${source === 'Internet' ? 'selected' : ''}>Internet</option>
+          </select>
+        </td>
+        <td>
+          <button class="counter-btn" data-counter="calls"><span class="counter-value">${calls}</span> <i class="fa fa-plus"></i></button>
+        </td>
+        <td>
+          <button class="counter-btn" data-counter="texts"><span class="counter-value">${texts}</span> <i class="fa fa-plus"></i></button>
+        </td>
+        <td>
+          <button class="counter-btn" data-counter="emails"><span class="counter-value">${emails}</span> <i class="fa fa-plus"></i></button>
+        </td>
+        <td>
+          <button class="contact-btn ${contact ? 'contact-made' : ''}">${contact ? 'Contact Made ✓' : 'Contact Made'}</button>
+        </td>
+        <td>
+          <select class="closed-status">
+            <option value="">Select status</option>
+            <option value="Closed Won" ${status === 'Closed Won' ? 'selected' : ''}>Closed Won</option>
+            <option value="Closed Lost" ${status === 'Closed Lost' ? 'selected' : ''}>Closed Lost</option>
+          </select>
+        </td>
+        <td>
+          <button class="btn btn-danger action-delete" title="Delete row" style="padding:6px 10px;"><i class="fa fa-trash"></i></button>
+        </td>
+      `;
+
+      if (contact) tr.classList.add('row-green');
+      if (status === 'Closed Won') tr.classList.add('row-dark-green');
+      if (status === 'Closed Lost') tr.classList.add('row-red');
+
+      return tr;
+    }
+
+    function insertRowForDay(day, tr) {
+      const tbody = $('#leadTable tbody');
+      const rows = $$("tr", tbody);
+      const header = tbody.querySelector(`tr.day-header-row[data-day="${cssEscape(day)}"]`);
+      if (!header) return tbody.appendChild(tr);
+      let insertAfter = header;
+      for (const r of rows) {
+        if (r.dataset.row === 'lead' && r.dataset.day === day) insertAfter = r;
+      }
+      if (insertAfter.nextSibling) tbody.insertBefore(tr, insertAfter.nextSibling); else tbody.appendChild(tr);
+    }
+
+    // ======= Calendar =======
+    function openCalendar(targetSpan) {
+      currentDateTarget = targetSpan;
+      const text = targetSpan.textContent.trim();
+      if (text && text !== 'Select date') {
+        const d = new Date(text);
+        if (!isNaN(d)) currentCalendarDate = d; else currentCalendarDate = new Date();
+      } else {
+        currentCalendarDate = new Date();
+      }
+      renderCalendar();
+      $('#calendarOverlay').style.display = 'flex';
+    }
+
+    function closeCalendar() {
+      $('#calendarOverlay').style.display = 'none';
+      currentDateTarget = null;
+    }
+
+    function renderCalendar() {
+      const grid = $('#calendarGrid');
+      grid.innerHTML = '';
+      const year = currentCalendarDate.getFullYear();
+      const month = currentCalendarDate.getMonth();
+      const monthNames = ["January","February","March","April","May","June","July","August","September","October","November","December"];
+      $('#calendarTitle').textContent = `${monthNames[month]} ${year}`;
+
+      const dayHeaders = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+      dayHeaders.forEach(d => {
+        const cell = document.createElement('div');
+        cell.className = 'calendar-cell header';
+        cell.textContent = d;
+        grid.appendChild(cell);
+      });
+
+      const firstDay = new Date(year, month, 1).getDay();
+      const daysInMonth = new Date(year, month + 1, 0).getDate();
+
+      for (let i = 0; i < firstDay; i++) {
+        const cell = document.createElement('div');
+        cell.className = 'calendar-cell empty';
+        grid.appendChild(cell);
+      }
+
+      const today = new Date();
+      for (let day = 1; day <= daysInMonth; day++) {
+        const cell = document.createElement('div');
+        cell.className = 'calendar-cell';
+        cell.textContent = day;
+
+        if (today.getDate() === day && today.getMonth() === month && today.getFullYear() === year) cell.classList.add('current-day');
+
+        if (currentDateTarget) {
+          const currentText = currentDateTarget.textContent.trim();
+          const sel = new Date(currentText);
+          if (!isNaN(sel) && sel.getDate() === day && sel.getMonth() === month && sel.getFullYear() === year) {
+            cell.classList.add('selected-day');
+          }
+        }
+
+        cell.addEventListener('click', () => {
+          const selected = new Date(year, month, day);
+          if (currentDateTarget) currentDateTarget.textContent = formatDate(selected);
+          saveData();
+          closeCalendar();
+        });
+
+        grid.appendChild(cell);
+      }
+    }
+
+    function changeCalendarMonth(direction) {
+      currentCalendarDate.setMonth(currentCalendarDate.getMonth() + direction);
+      renderCalendar();
+    }
+
+    function setToday() {
+      const d = new Date();
+      if (currentDateTarget) currentDateTarget.textContent = formatDate(d);
+      saveData();
+      closeCalendar();
+    }
+
+    // ======= Data IO =======
+    function saveData() {
+      const tableData = {};
+      days.forEach((d) => (tableData[d] = []));
+      const rows = $$('tbody tr[data-row="lead"]', $('#leadTable'));
+      for (const row of rows) {
+        const day = row.dataset.day || '';
+        if (!day || !(day in tableData)) continue;
+        const getCount = (type) => {
+          const btn = row.querySelector(`.counter-btn[data-counter="${type}"] .counter-value`);
+          return btn ? parseInt(btn.textContent, 10) || 0 : 0;
+        };
+        tableData[day].push({
+          date: row.querySelector('.date-value')?.textContent || 'Select date',
+          customerName: row.querySelector('.customer-name')?.value || '',
+          customerPhone: row.querySelector('.customer-phone')?.value || '',
+          source: row.querySelector('.lead-source')?.value || '',
+          calls: getCount('calls'),
+          texts: getCount('texts'),
+          emails: getCount('emails'),
+          contactMade: row.querySelector('.contact-btn')?.classList.contains('contact-made') || false,
+          status: row.querySelector('.closed-status')?.value || '',
+        });
+      }
+      leadData = tableData;
+      localStorage.setItem(STORAGE_KEY_DATA, JSON.stringify(leadData));
+      persistDays();
+      showSaveStatus('Data saved');
+    }
+
+    function loadData() {
+      try {
+        const savedDays = JSON.parse(localStorage.getItem(STORAGE_KEY_DAYS) || 'null');
+        days = Array.isArray(savedDays) && savedDays.length ? savedDays : [...DEFAULT_DAYS];
+      } catch { days = [...DEFAULT_DAYS]; }
+
+      try {
+        const saved = JSON.parse(localStorage.getItem(STORAGE_KEY_DATA) || 'null');
+        leadData = saved && typeof saved === 'object' ? saved : {};
+      } catch { leadData = {}; }
+
+      render();
+      showSaveStatus('Data loaded');
+    }
+
+    function clearData() {
+      if (!confirm('Clear all leads and reset days? This cannot be undone.')) return;
+      localStorage.removeItem(STORAGE_KEY_DATA);
+      localStorage.removeItem(STORAGE_KEY_DAYS);
+      days = [...DEFAULT_DAYS];
+      leadData = {};
+      render();
+      showSaveStatus('All data cleared');
+    }
+
+    function exportCSV() {
+      // Ensure freshest data
+      saveData();
+      const rows = ['Date,Customer Name,Customer Phone,Lead Source,Call Attempts,Text Attempts,Email Attempts,Contact Made,Status,Day'];
+      for (const day of days) {
+        const arr = Array.isArray(leadData[day]) ? leadData[day] : [];
+        for (const r of arr) {
+          const line = [
+            r.date || '', r.customerName || '', r.customerPhone || '', r.source || '',
+            r.calls ?? 0, r.texts ?? 0, r.emails ?? 0, r.contactMade ? 'Yes' : 'No', r.status || '', day
+          ].map(csvEscape).join(',');
+          rows.push(line);
+        }
+      }
+      const csv = rows.join('\n');
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `lead_tracker_export_${new Date().toISOString().slice(0,10)}.csv`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showSaveStatus('CSV exported');
+    }
+
+    // ======= Events =======
+    function attachEvents() {
+      // Controls
+      $('#btnAddDay').addEventListener('click', () => {
+        const input = prompt('Enter new day name');
+        const name = sanitizeDayName(input);
+        if (!name) return;
+        if (days.includes(name)) { showSaveStatus('Day already exists'); return; }
+        days.push(name);
+        leadData[name] = leadData[name] || [];
+        render();
+        saveData();
+        showSaveStatus(`Added day: ${name}`);
+      });
+      $('#btnSave').addEventListener('click', saveData);
+      $('#btnLoad').addEventListener('click', loadData);
+      $('#btnClear').addEventListener('click', clearData);
+      $('#btnExport').addEventListener('click', exportCSV);
+
+      // Table delegation
+      const tbody = $('#leadTable tbody');
+
+      tbody.addEventListener('click', (e) => {
+        const target = e.target;
+        // Add row from header
+        if (target.closest('.add-row-btn')) {
+          const header = target.closest('tr.day-header-row');
+          const day = header?.dataset.day;
+          if (day) {
+            const tr = buildRow(day);
+            insertRowForDay(day, tr);
+            saveData();
+            showSaveStatus(`Row added to ${day}`);
+          }
+          return;
+        }
+
+        // Calendar open
+        if (target.matches('[data-action="open-calendar"], [data-action="open-calendar"] *')) {
+          const cell = target.closest('.date-cell');
+          const span = cell.querySelector('.date-value');
+          openCalendar(span);
+          return;
+        }
+
+        // Counter increment
+        const counter = target.closest('.counter-btn');
+        if (counter) {
+          const val = counter.querySelector('.counter-value');
+          val.textContent = (parseInt(val.textContent, 10) || 0) + 1;
+          saveData();
+          return;
+        }
+
+        // Contact toggle
+        const contactBtn = target.closest('.contact-btn');
+        if (contactBtn) {
+          contactBtn.classList.toggle('contact-made');
+          contactBtn.textContent = contactBtn.classList.contains('contact-made') ? 'Contact Made ✓' : 'Contact Made';
+          const row = contactBtn.closest('tr');
+          row.classList.toggle('row-green', contactBtn.classList.contains('contact-made'));
+          saveData();
+          return;
+        }
+
+        // Delete row
+        const del = target.closest('.action-delete');
+        if (del) {
+          const row = del.closest('tr');
+          row.remove();
+          saveData();
+          showSaveStatus('Row deleted');
+          return;
+        }
+      });
+
+      tbody.addEventListener('change', (e) => {
+        const sel = e.target.closest('.closed-status');
+        if (sel) {
+          const row = sel.closest('tr');
+          row.classList.remove('row-dark-green', 'row-red');
+          if (sel.value === 'Closed Won') row.classList.add('row-dark-green');
+          else if (sel.value === 'Closed Lost') row.classList.add('row-red');
+          saveData();
+        }
+
+        if (e.target.matches('input, select')) saveData();
+      });
+
+      // Calendar controls
+      $('#btnCalPrev').addEventListener('click', () => changeCalendarMonth(-1));
+      $('#btnCalNext').addEventListener('click', () => changeCalendarMonth(1));
+      $('#btnToday').addEventListener('click', setToday);
+
+      // Close on overlay click
+      $('#calendarOverlay').addEventListener('click', (e) => {
+        if (e.target.id === 'calendarOverlay') closeCalendar();
+      });
+
+      // Global escape key to close calendar
+      document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeCalendar(); });
+    }
+
+    // ======= Utilities =======
+    function csvEscape(val) {
+      const s = String(val ?? '').replace(/\r?\n|\r/g, ' ');
+      if (/[",]/.test(s)) return '"' + s.replace(/"/g, '""') + '"';
+      return s;
+    }
+
+    function escapeHtml(text) {
+      return String(text || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
+    }
+
+    // CSS.escape polyfill-lite for dataset selector usage
+    function cssEscape(str) {
+      return String(str).replace(/"/g, '\\"');
+    }
+
+    // ======= Init =======
+    function init() {
+      attachEvents();
+      loadData();
+      // Autosave every 30s
+      setInterval(saveData, 30000);
+    }
+
+    document.addEventListener('DOMContentLoaded', init);
+  </script>
+</body>
+</html>
 
